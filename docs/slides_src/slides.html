@@ -2,308 +2,433 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>SeismicWatch slides</title>
+<title>SeismicWatch: slides</title>
 <style>
-  @page { size: 13.333in 7.5in; margin: 0; }
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --navy:#0b1324; --navy2:#111c33; --ink:#0f172a; --slate:#475569; --muted:#64748b; --magma:#c2410c; --ember:#f97316;
+          --amber:#fbbf24; --tr:#c2410c; --lb:#0f766e; --cy:#ca8a04; --paper:#fbfaf7; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; color: #1d2733; }
-  .s { width: 13.333in; height: 7.5in; padding: 0.55in 0.7in 0.5in; position: relative; break-after: page; overflow: hidden;
-       background: #ffffff; }
-  .s h2 { font-size: 30pt; margin: 0 0 0.25in; letter-spacing: 0.2px; }
-  .s h2 small { display: block; font-size: 14pt; font-weight: 400; color: #5b6774; margin-top: 4px; }
-  .s p, .s li { font-size: 17pt; line-height: 1.35; }
-  .s ul { margin: 0.05in 0 0; padding-left: 0.32in; }
-  .s li { margin-bottom: 0.09in; }
-  .bar { position: absolute; left: 0; top: 0; width: 0.18in; height: 100%; background: #c0392b; }
-  .foot { position: absolute; left: 0.7in; right: 0.7in; bottom: 0.22in; font-size: 10.5pt; color: #8a95a1;
-          display: flex; justify-content: space-between; }
-  .who { color: #1f6f8b; font-weight: 600; }
-  .title { background: #1d2733; color: #fff; }
-  .title .bar { background: #c0392b; width: 0.35in; }
-  .title h1 { font-size: 58pt; margin: 1.35in 0 0.15in; letter-spacing: 0.5px; }
-  .title p { font-size: 20pt; color: #dfe5ea; margin: 0 0 0.1in; }
-  .title .names { margin-top: 0.6in; font-size: 16pt; color: #c9d1d9; line-height: 1.5; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45in; align-items: start; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.3in; }
-  .card { border: 1px solid #dbe1e7; border-radius: 8px; padding: 0.2in 0.25in; background: #fafbfc; }
-  .card h3 { margin: 0 0 0.08in; font-size: 17pt; }
-  .card p, .card li { font-size: 14pt; margin: 0 0 0.05in; }
-  .big { font-size: 46pt; font-weight: 700; color: #c0392b; line-height: 1; }
-  .k { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25in; margin-bottom: 0.3in; }
-  .k div { border-left: 4px solid #c0392b; padding-left: 0.15in; }
-  .k b { display: block; font-size: 34pt; }
-  .k span { font-size: 13pt; color: #5b6774; }
-  table { border-collapse: collapse; width: 100%; font-size: 14pt; }
-  th, td { border-bottom: 1px solid #dbe1e7; padding: 6px 9px; text-align: left; }
-  th { background: #eef2f5; }
-  td.n { text-align: right; font-variant-numeric: tabular-nums; }
-  img.full { width: 100%; }
-  code, pre { font-family: Menlo, Consolas, monospace; }
-  pre { font-size: 11.5pt; background: #1d2733; color: #e8edf1; padding: 0.18in 0.22in; border-radius: 6px; line-height: 1.45;
-        white-space: pre-wrap; margin: 0.1in 0; }
-  .hl { color: #f5b041; }
-  .tag { display: inline-block; font-size: 11pt; padding: 2px 8px; border-radius: 10px; color: #fff; margin-right: 4px; }
-  .stop { background: #b03a2e; } .q { background: #d68910; } .warn { background: #1f6f8b; }
+  body { margin: 0; font-family: "Fira Sans", sans-serif; color: var(--ink); }
+  .s { width: 1280px; height: 720px; position: relative; overflow: hidden; break-after: page; background: var(--paper);
+       padding: 34px 58px 0 58px; }
+  .s::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px;
+              background: linear-gradient(90deg,#fef3c7,#fbbf24 30%,#f97316 55%,#dc2626 78%,#7f1d1d); }
+  .dark { background: radial-gradient(ellipse at 70% 30%, #16223d 0%, #0b1324 60%); color: #e2e8f0; }
+  .kick { font-size: 13px; font-weight: 700; letter-spacing: 2.6px; text-transform: uppercase; color: var(--magma); display: flex; align-items: center; gap: 10px; }
+  .dark .kick { color: #fb923c; }
+  .kick .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--magma); box-shadow: 0 0 0 4px #fed7aa; }
+  .dark .kick .dot { background: #f97316; box-shadow: 0 0 0 4px rgba(249,115,22,.25); }
+  h2 { font-size: 38px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.4px; line-height: 1.1; }
+  .dark h2 { color: #fff; }
+  .trace { height: 14px; width: 420px; background: url(../report_src/assets/trace.svg) no-repeat left center / 100% 100%; margin: 2px 0 16px; }
+  .sub { font-size: 19px; color: var(--slate); margin: -6px 0 14px; font-family: "Lora", serif; }
+  .dark .sub { color: #cbd5e1; }
+  .num { position: absolute; right: 34px; bottom: 22px; width: 40px; height: 40px; border-radius: 50%; background: var(--magma); color: #fff;
+         font: 700 15px "Fira Sans"; display: flex; align-items: center; justify-content: center; border: 4px solid #fed7aa; }
+  .who { position: absolute; left: 58px; bottom: 24px; font-size: 13px; color: var(--muted); letter-spacing: 0.4px; }
+  .who b { color: var(--lb); } .dark .who { color: #94a3b8; } .dark .who b { color: #5eead4; }
+  p, li { font-size: 19px; line-height: 1.38; }
+  ul { margin: 4px 0 0; padding-left: 22px; } li { margin-bottom: 7px; } li::marker { color: var(--magma); }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 0.82em; background: #f1f5f9; padding: 0 4px; border-radius: 3px; }
+  .dark code { background: rgba(255,255,255,.1); color: #fde68a; }
+  .dark table code { background: #f1f5f9; color: #0f172a; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+  .g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+  .g64 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px; align-items: start; }
+  .g46 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; align-items: start; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 6px rgba(15,23,42,.06); }
+  .card h3 { margin: 0 0 6px; font-size: 21px; } .card p, .card li { font-size: 16.5px; margin: 0 0 6px; }
+  .shot { border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 6px 18px rgba(15,23,42,.10); width: 100%; display: block; }
+  .cap { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .big { font-size: 64px; font-weight: 800; line-height: 1; color: var(--ink); } .dark .big { color: #fff; }
+  .big.o { color: var(--magma); } .dark .big.o { color: #fb923c; }
+  .lbl { font-size: 16px; color: var(--slate); margin-top: 6px; line-height: 1.3; } .dark .lbl { color: #cbd5e1; }
+  .pill { display: inline-block; font: 700 12.5px "Fira Sans"; letter-spacing: .6px; padding: 3px 10px; border-radius: 99px; color: #fff; background: var(--magma); }
+  .pill.pq { background: #b45309; } .pill.ps { background: #991b1b; } .pill.pw { background: #64748b; } .pill.pt { background: var(--lb); }
+  .pill.pn { background: #fff7ed; color: var(--magma); border: 1.5px solid var(--magma); }
+  pre { font-family: "DejaVu Sans Mono", monospace; font-size: 14px; line-height: 1.5; background: #050a15; color: #e2e8f0; border-radius: 12px;
+        padding: 16px 20px; margin: 0; white-space: pre-wrap; border: 1px solid #1e293b; }
+  pre .p { color: #fb923c; } pre .c { color: #64748b; } pre .w { color: #fbbf24; } pre .k { color: #7dd3fc; } pre .g { color: #86efac; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 7px 10px; font-weight: 600; }
+  td { padding: 6px 10px; border-bottom: 1px solid #e2e8f0; } td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.hot td { background: #fff7ed; }
+  .quote { font-family: "Lora", serif; font-size: 25px; line-height: 1.4; }
+  .finding { background: #fff7ed; border-left: 5px solid var(--magma); border-radius: 0 12px 12px 0; padding: 14px 18px; font-size: 18px; line-height: 1.4; }
+  .dark .finding { background: rgba(249,115,22,.12); color: #fde7d3; }
+  .cc { display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 </style>
 </head>
 <body>
 
-<!-- 1 -->
-<section class="s title"><div class="bar"></div>
-  <h1>SeismicWatch</h1>
-  <p>M4+ earthquakes around Lebanon, Turkey and Cyprus:<br>how often, where, and which towns are closest</p>
-  <div class="names">Tala Mezher (202200920) · Sireen Hammoud (202206566)<br>
-  DSC 620 Data Engineering · Dr. Ahmad Audi · LAU, Fall 2026<br>github.com/talamezher/seismicwatch</div>
+<!-- 1 TITLE ============================================================ -->
+<section class="s dark" style="padding:0">
+  <img src="../report_src/assets/helicorder_dark.svg" style="position:absolute;left:380px;top:300px;width:880px;opacity:.95">
+  <div style="position:absolute;left:58px;top:56px;width:640px">
+    <div class="kick"><span class="dot"></span>DSC 620 Data Engineering · Final project</div>
+    <div style="font-family:'Archivo Black';font-size:84px;line-height:1;margin:18px 0 0;color:#fff;letter-spacing:-1px">Seismic<span style="color:#f97316">Watch</span></div>
+    <p class="quote" style="color:#e2e8f0;margin:18px 0 0;font-size:24px;width:600px">How often do M4+ earthquakes strike around Lebanon, Turkey and Cyprus, where, and which towns are closest?</p>
+  </div>
+  <div style="position:absolute;left:58px;bottom:44px;font-size:17px;line-height:1.55;color:#cbd5e1">
+    <b style="color:#fff">Tala Mezher</b> 202200920 · <b style="color:#fff">Sireen Hammoud</b> 202206566<br>
+    Dr. Ahmad Audi · Lebanese American University · Fall 2026 · github.com/talamezher/seismicwatch</div>
+  <div style="position:absolute;right:40px;bottom:30px;font-size:12px;color:#64748b;width:330px;text-align:right">Every M4+ earthquake of the three countries, 2017–2026, drawn from our warehouse as a seismograph record: one line per year.</div>
 </section>
 
-<!-- 2 -->
-<section class="s"><div class="bar"></div>
-  <h2>The question<small>and who it is for</small></h2>
-  <div class="grid2">
+<!-- 2 THE QUESTION ======================================================= -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>The question</div>
+  <h2>"How often" is harder than it looks</h2><div class="trace"></div>
+  <div class="g2" style="gap:44px">
     <div>
-      <p style="font-size:24pt;line-height:1.35"><b>How often</b> do earthquakes of magnitude 4 or more occur around
-      Lebanon, Turkey and Cyprus, <b>where</b>, and <b>which populated places</b> are closest to them?</p>
-      <p style="color:#5b6774">Ten years: 14 Nov 2016 to 14 Nov 2026. The pipeline keeps running after that.</p>
+      <p class="quote" style="margin-top:0">How often do earthquakes of magnitude 4 or more occur around Lebanon, Turkey and Cyprus, <b>where</b>, and <b>which populated places</b> are closest to them?</p>
+      <p style="color:var(--slate)">14 November 2016 to 14 November 2026. For planners, insurers, journalists and residents who need a checked number, a map, and a ranking of towns.</p>
+      <div class="finding" style="margin-top:14px">One large earthquake brings hundreds of aftershocks. So we answer twice: <b>every earthquake</b>, and <b>independent earthquakes</b> (main shocks).</div>
     </div>
-    <div class="card"><h3>Users</h3><ul>
-      <li>civil-protection and municipal planners: which towns are hit most often</li>
-      <li>insurers: exposure by area</li>
-      <li>journalists and residents: a checked number, not a headline</li></ul>
-      <h3 style="margin-top:0.15in">They need</h3><ul>
-      <li>counts per country and per year</li><li>a map</li><li>a ranking of towns within 25 or 50 km</li></ul></div>
-  </div>
-  <div class="foot"><span class="who">Tala</span><span>2</span></div>
-</section>
-
-<!-- 3 -->
-<section class="s"><div class="bar"></div>
-  <h2>Three sources, three types</h2>
-  <table>
-    <tr><th>Source</th><th>Type</th><th class="n">This run</th><th>Updates</th><th>Terms</th></tr>
-    <tr><td><b>USGS earthquake catalogue</b></td><td>API, GeoJSON, paged</td><td class="n">2,753 events · 11 pages</td><td>minutes; revised later</td><td>public domain</td></tr>
-    <tr><td><b>GeoNames</b> LB, TR, CY, cities1000</td><td>files, zipped TSV, UTF-8</td><td class="n">306,958 lines · 16 MB</td><td>daily</td><td>CC BY 4.0</td></tr>
-    <tr><td><b>Wikipedia</b> List of earthquakes in Turkey</td><td>web page, HTML tables</td><td class="n">3 tables · 100 rows</td><td>irregular</td><td>CC BY-SA 4.0, robots.txt allows</td></tr>
-  </table>
-  <div class="grid3" style="margin-top:0.3in">
-    <div class="card"><h3>USGS gives</h3><p>when, where, how strong, how deep, and every revision</p></div>
-    <div class="card"><h3>GeoNames gives</h3><p>every town and village, with coordinates and population, so we can measure distance</p></div>
-    <div class="card"><h3>Wikipedia gives</h3><p>which earthquakes were deadly: our check that the big ones are all there</p></div>
-  </div>
-  <div class="foot"><span class="who">Tala</span><span>3</span></div>
-</section>
-
-<!-- 4 -->
-<section class="s"><div class="bar"></div>
-  <h2>Architecture<small>raw, staging, warehouse, dashboard · one command: <code>python run_pipeline.py</code></small></h2>
-  <img class="full" src="../diagrams/architecture.png" style="max-height:5.3in;object-fit:contain">
-  <div class="foot"><span class="who">Sireen</span><span>4</span></div>
-</section>
-
-<!-- 5 -->
-<section class="s"><div class="bar"></div>
-  <h2>Extraction<small>code-driven, polite, and safe to re-run</small></h2>
-  <div class="grid2">
-    <div><ul>
-      <li><b>One polite client</b>: User-Agent with contact, 60 s timeout, 1 s between requests</li>
-      <li><b>429 / 5xx</b>: retry with backoff; <b>other 4xx</b>: our bug, never retried</li>
-      <li><b>Raw first</b>: every answer saved untouched + manifest (URL, time, records, SHA-256)</li>
-      <li><b>USGS full</b>: year windows, <code>/count</code> then <code>limit</code>/<code>offset</code>, checkpoint</li>
-      <li><b>GeoNames</b>: If-Modified-Since · <b>Wikipedia</b>: robots.txt first</li></ul></div>
-    <div><h3 style="font-size:18pt;margin:0 0 0.05in">Incremental: watermark + 1-day overlap</h3>
-<pre>usgs incremental: <span class="hl">5 event(s)</span> updated after 2026-11-23T20:58:08
-  (watermark 2026-11-24T20:58:08 minus 1 day overlap)
-ROWS raw USGS records 2,758 -> older versions <span class="hl">5</span>
-     -> quarantined 1 -> loaded 2,752</pre>
-      <ul><li>revised events <b>replace</b> their row, never appended</li>
-      <li>watermark saved <b>only after</b> a successful load</li>
-      <li>asks M&ge;3.5, to see events revised below 4.0</li></ul></div>
-  </div>
-  <div class="foot"><span class="who">Sireen</span><span>5</span></div>
-</section>
-
-<!-- 6 -->
-<section class="s"><div class="bar"></div>
-  <h2>Profiling first, then one staging table per source</h2>
-  <div class="grid3">
-    <div class="card"><h3>USGS</h3><ul><li>all reviewed, 3 magnitude types</li><li><b>68%</b> of depths = 10 km default</li>
-      <li><b>298</b> place texts lost letters at the source: "Marmara Ere?lisi"</li></ul></div>
-    <div class="card"><h3>GeoNames</h3><ul><li>population <b>0 = unknown</b> (76% of places)</li><li>dem <b>-9999</b> = no data</li>
-      <li><b>2,995</b> towns in two files</li><li>PPLX = city districts: would count people twice</li></ul></div>
-    <div class="card"><h3>Wikipedia</h3><ul><li>"7.8 Mw", "6.6–6.9", footnotes</li><li>"50,783" deaths as text</li>
-      <li>16 rows without a full date</li></ul></div>
-  </div>
-  <p style="margin-top:0.3in">Every staging table: <b>1</b> rename · <b>2</b> cast · <b>3</b> standardize ·
-  <b>4</b> placeholders &rarr; missing · <b>5</b> newest version / duplicates · <b>6</b> flag invalid rows (never delete)</p>
-  <div class="foot"><span class="who">Tala</span><span>6</span></div>
-</section>
-
-<!-- 7 -->
-<section class="s"><div class="bar"></div>
-  <h2>A problem we found: one earthquake, two ids<small>and how we solved it</small></h2>
-  <div class="grid2">
     <div>
-      <table>
-        <tr><th></th><th>us70009ad8</th><th>us70009adb</th></tr>
-        <tr><td>time</td><td colspan="2" style="text-align:center">0.1 s apart</td></tr>
-        <tr><td>epicentre</td><td colspan="2" style="text-align:center">1.3 km apart</td></tr>
-        <tr><td>place</td><td colspan="2" style="text-align:center">98 km S of Néa Anatolí, Greece</td></tr>
-        <tr><td>magnitude</td><td>4.6</td><td>4.5</td></tr>
-        <tr><td>significance</td><td>326</td><td>312</td></tr>
+      <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:24px">
+        <div><div class="big">1,463</div><div class="lbl">M4+ earthquakes in ten years<br><span class="cc" style="background:var(--tr)"></span>Turkey 1,417 · <span class="cc" style="background:var(--cy)"></span>Cyprus 41 · <span class="cc" style="background:var(--lb)"></span>Lebanon 5</div></div>
+        <div><div class="big o">511</div><div class="lbl">independent earthquakes;<br>952 are aftershocks</div></div>
+        <div><div class="big">640</div><div class="lbl">Turkish rows in 2023 alone, mostly one sequence</div></div>
+        <div><div class="big o">52 d</div><div class="lbl">between two independent M5+ earthquakes, on average</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="who">Presented by <b>Tala</b></div><div class="num">2</div>
+</section>
+
+<!-- 3 SOURCES ============================================================ -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>Sources</div>
+  <h2>Three sources, three types, and what profiling found</h2><div class="trace"></div>
+  <div class="g3">
+    <div class="card" style="border-top:5px solid var(--tr)"><span class="pill">API</span>
+      <h3 style="margin-top:10px">USGS earthquake catalogue</h3>
+      <p>GeoJSON, no key, paged with <code>limit</code>/<code>offset</code>, revisions through <code>updatedafter</code>. Public domain.</p>
+      <p><b>2,791</b> raw records · 2.0 MB</p>
+      <ul><li><b>68%</b> of depths are the 10 km default</li><li><b>298</b> place texts lost their accents</li><li><b>one earthquake, two ids</b></li></ul></div>
+    <div class="card" style="border-top:5px solid var(--cy)"><span class="pill" style="background:var(--cy)">FILES</span>
+      <h3 style="margin-top:10px">GeoNames gazetteer</h3>
+      <p>LB, TR, CY and cities1000: zipped TSV, UTF-8, regenerated daily. CC BY 4.0.</p>
+      <p><b>307,102</b> lines · 16 MB a day</p>
+      <ul><li>population <b>0 = unknown</b> (76%)</li><li><b>2,997</b> towns in two files</li><li>city sections (PPLX) count people twice</li></ul></div>
+    <div class="card" style="border-top:5px solid var(--lb)"><span class="pill pt">WEB PAGE</span>
+      <h3 style="margin-top:10px">Wikipedia list</h3>
+      <p>"List of earthquakes in Turkey", read with <code>read_html</code> after robots.txt. CC BY-SA 4.0.</p>
+      <p><b>100</b> rows · 3 tables</p>
+      <ul><li>magnitudes as text: "6.6–6.9", "7.8 Mw"</li><li>local dates, some only a year</li><li>16 rows in our period</li></ul></div>
+  </div>
+  <div class="who">Presented by <b>Tala</b></div><div class="num">3</div>
+</section>
+
+<!-- 4 ARCHITECTURE ======================================================= -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>Architecture</div>
+  <h2>Raw, staging, warehouse, then the dashboard and the alert</h2><div class="trace"></div>
+  <img src="../diagrams/architecture.png" style="width:100%;margin-top:-4px">
+  <div class="who">Presented by <b>Sireen</b> · one command: <code>python run_pipeline.py</code></div><div class="num">4</div>
+</section>
+
+<!-- 5 EXTRACTION ========================================================= -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>Extract</div>
+  <h2>Polite, resumable, incremental</h2><div class="trace"></div>
+  <div class="g2">
+    <div>
+      <ul>
+        <li><b>One polite client</b>: honest User-Agent with contact, 60 s timeout, 1 s between requests, retry 429/5xx with backoff, never other 4xx.</li>
+        <li><b>Save first, parse later</b>: every answer untouched in <code>data/raw/</code> + manifest with SHA-256.</li>
+        <li><b>USGS full</b>: year windows, <code>/count</code> then pages, checkpoint to resume after a crash.</li>
+        <li><b>USGS incremental</b>: <code>updatedafter</code> = watermark − 1 day; watermark saved only after a good load; asks M ≥ 3.5 so a revision below 4.0 comes back.</li>
+        <li><b>GeoNames</b>: <code>If-Modified-Since</code>. <b>Wikipedia</b>: robots.txt first.</li>
+      </ul>
+    </div>
+    <div>
+      <pre><span class="c"># run of 4 December 2026</span>
+<span class="k">INFO</span> run 20261204T074140Z | mode incremental
+<span class="k">INFO</span> usgs incremental: 2 event(s) updated
+     after 2026-12-03T03:01:17 (watermark
+     2026-12-04T03:01:17 minus 1 day overlap)
+<span class="k">INFO</span> geonames TR: unchanged since
+     Fri, 04 Dec 2026 02:53:01 GMT
+<span class="k">INFO</span> wikipedia: robots.txt allows it, 100 rows
+<span class="k">INFO</span> extract: 8 HTTP requests in total
+<span class="g">INFO</span> watermark moved to 2026-12-04T05:40:45</pre>
+      <p class="cap">The first full extraction (25 November) made 22 requests and saved 2,753 events.</p>
+    </div>
+  </div>
+  <div class="who">Presented by <b>Sireen</b></div><div class="num">5</div>
+</section>
+
+<!-- 6 TRANSFORM + TESTS ================================================== -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>Transform and test</div>
+  <h2>Six staging steps, five checked joins, 28 tests</h2><div class="trace"></div>
+  <div class="g2">
+    <div>
+      <p style="margin:0 0 8px"><b>Staging, per source:</b> rename · cast · standardize · placeholders → missing · newest version and duplicates · flag.</p>
+      <p style="margin:0 0 8px"><b>Joins:</b> nearest town, towns within 50 km, Wikipedia, sequence: each a left join with <code>validate=</code> and a row-count assert.</p>
+      <table style="margin-top:6px">
+        <tr><th>Severity</th><th>Tests</th><th>4 December</th></tr>
+        <tr><td><span class="pill pq">QUARANTINE</span></td><td>Q1–Q7, P1, K1</td><td>Q7: 1 row · K1: 6 rows</td></tr>
+        <tr><td><span class="pill ps">STOP</span></td><td>S1–S5, R1–R8</td><td>all pass</td></tr>
+        <tr><td><span class="pill pw">WARN</span></td><td>W1–W6</td><td>W5 68% · W6 298</td></tr>
       </table>
-      <p style="margin-top:0.2in">Key unique, no error, yet the same earthquake is counted twice:
-      <b>two keys, one real thing</b>.</p>
     </div>
-    <div class="card"><h3>Our fix: test Q7 (quarantine)</h3><ul>
-      <li>two ids within <b>2 s</b> and <b>5 km</b> = the same earthquake</li>
-      <li>keep the one with more information (higher significance)</li>
-      <li>the other goes to <code>quarantine</code>: "probable duplicate of us70009ad8"</li>
-      <li>thresholds tight on purpose: the next pair is 13.7 s apart, M4.3 and M4.7, two real shocks</li>
-      <li>a unit test and the CI sample keep the real pair</li></ul></div>
+    <div>
+      <div class="card" style="padding:22px 24px">
+        <h3>Every row accounted for (test S5)</h3>
+        <div style="display:flex;align-items:flex-end;gap:14px;margin-top:12px">
+          <div><div class="big" style="font-size:46px">2,791</div><div class="lbl">raw USGS records</div></div>
+          <div style="font-size:34px;color:var(--muted);padding-bottom:22px">=</div>
+          <div><div class="big" style="font-size:46px;color:var(--slate)">32</div><div class="lbl">older versions</div></div>
+          <div style="font-size:34px;color:var(--muted);padding-bottom:22px">+</div>
+          <div><div class="big o" style="font-size:46px">1</div><div class="lbl">quarantined</div></div>
+          <div style="font-size:34px;color:var(--muted);padding-bottom:22px">+</div>
+          <div><div class="big" style="font-size:46px">2,758</div><div class="lbl">loaded</div></div>
+        </div>
+        <p style="margin-top:16px">GeoNames: 307,102 lines → <b>14,932</b> settlements. Wikipedia: 100 rows → <b>83</b> dated earthquakes. Every set-aside row keeps its reason.</p>
+      </div>
+    </div>
   </div>
-  <div class="foot"><span class="who">Sireen</span><span>7</span></div>
+  <table style="margin-top:22px">
+    <tr><th>Join (run of 4 December)</th><th>validate</th><th class="n">rows in</th><th class="n">rows out</th><th class="n">without a match</th></tr>
+    <tr><td>earthquakes → nearest settlement</td><td>one_to_one, many_to_one</td><td class="n">2,758</td><td class="n">2,758</td><td class="n">0</td></tr>
+    <tr><td>earthquakes → Wikipedia list (BR-4: ±1 day, ±0.3)</td><td>one_to_one</td><td class="n">2,758</td><td class="n">2,758</td><td class="n">2,742 (all 16 of the period matched)</td></tr>
+    <tr class="hot"><td>earthquakes → sequence (BR-7) <span class="pill pn">NEW</span></td><td>one_to_one</td><td class="n">2,758</td><td class="n">2,758</td><td class="n">0</td></tr>
+    <tr><td>earthquake × town pairs within 50 km → place rows</td><td>many_to_one</td><td class="n">151,879</td><td class="n">151,879</td><td class="n">0</td></tr>
+  </table>
+  <div class="who">Presented by <b>Sireen</b></div><div class="num">6</div>
 </section>
 
-<!-- 8 -->
-<section class="s"><div class="bar"></div>
-  <h2>Joins and business rules<small>every join: left join, <code>validate=</code>, row count before and after</small></h2>
-  <div class="grid2">
-    <table>
-      <tr><th>Join</th><th class="n">In</th><th class="n">Out</th></tr>
-      <tr><td>earthquake &rarr; nearest town</td><td class="n">2,752</td><td class="n">2,752</td></tr>
-      <tr><td>earthquake &rarr; Wikipedia list</td><td class="n">2,752</td><td class="n">2,752</td></tr>
-      <tr><td>earthquake &times; towns within 50 km &rarr; town</td><td class="n">151,611</td><td class="n">151,611</td></tr>
-    </table>
-    <ul style="margin-top:0">
-      <li><b>BR-1</b> country = country of the nearest town, if &le; 100 km</li>
-      <li><b>BR-2</b> bands 4.0–4.9, 5.0–5.9, 6.0+</li>
-      <li><b>BR-3</b> exposure = towns and people within 25 / 50 km</li>
-      <li><b>BR-4</b> on Wikipedia: &plusmn;1 day, &plusmn;0.3 magnitude</li>
-      <li><b>BR-5</b> depth class · <b>BR-6</b> study period</li>
-      <li>the run date is passed in: no rule reads the clock</li></ul>
+<!-- 7 PROBLEM WE FOUND ==================================================== -->
+<section class="s dark">
+  <div class="kick"><span class="dot"></span>A problem we found in the data</div>
+  <h2>One earthquake, two ids</h2><div class="trace" style="filter:brightness(1.4)"></div>
+  <div class="g2" style="gap:40px">
+    <div>
+      <table style="font-size:17px;color:#0f172a;background:#fff;border-radius:10px;overflow:hidden">
+        <tr><th>id</th><th>time (UTC)</th><th class="n">mag</th><th>place text</th></tr>
+        <tr><td><code style="background:#f1f5f9;color:#0f172a">us70009ad8</code></td><td>2020-05-05 11:40:34.128</td><td class="n">4.6</td><td>98 km S of Néa Anatolí</td></tr>
+        <tr class="hot"><td><code style="background:#f1f5f9;color:#0f172a">us70009adb</code></td><td>2020-05-05 11:40:34.185</td><td class="n">4.5</td><td>98 km S of Néa Anatolí</td></tr>
+      </table>
+      <p style="margin-top:18px">0.06 s and 1.3 km apart, south of Crete: the same earthquake recorded twice. Loaded as is, it would be counted twice.</p>
+      <p>Profiling found two more traps: <b>68%</b> of depths are the 10 km default (W5), and <b>298</b> place texts lost their accents at the source, like "Marmara Ere?lisi" (W6).</p>
+    </div>
+    <div>
+      <div class="finding" style="font-size:19px"><b>What we did.</b> A new test, <b>Q7</b>: two ids less than 2 s and 5 km apart are one earthquake; the second goes to quarantine with the reason "probable duplicate of us70009ad8".</div>
+      <div class="finding" style="font-size:19px;margin-top:14px">Why so tight? The closest real pair is <b>13.7 s</b> apart: two earthquakes of the Sındırgı swarm. Looser thresholds would delete real earthquakes.</div>
+      <div class="finding" style="font-size:19px;margin-top:14px">And BR-1 takes the country from the <b>nearest GeoNames town</b>, never from the damaged text (test W6 counts them: 298).</div>
+    </div>
   </div>
-  <p style="margin-top:0.25in">All <b>16</b> Wikipedia earthquakes of the period matched. The &plusmn;1 day mattered: Bodrum,
-  21 July 2017 local time, is 20 July 22:31 UTC.</p>
-  <div class="foot"><span class="who">Tala</span><span>8</span></div>
+  <div class="who">Presented by <b>Sireen</b></div><div class="num">7</div>
 </section>
 
-<!-- 9 -->
-<section class="s"><div class="bar"></div>
-  <h2>27 data tests on every run</h2>
-  <div class="grid3">
-    <div class="card"><h3><span class="tag stop">stop</span> 12 tests</h3><p>load nothing</p><ul>
-      <li>&ge; 1,000 earthquakes; no more than 1% fewer than last time</li><li>unique, not-null keys</li>
-      <li>row accounting</li><li><b>relationships</b> R1–R7 inside the load transaction</li></ul></div>
-    <div class="card"><h3><span class="tag q">quarantine</span> 9 tests</h3><p>set aside, with the reason</p><ul>
-      <li>ranges, accepted values, period</li><li>Q7 duplicate ids: <b>1 row</b></li><li>K1 unreadable magnitude: <b>6 rows</b></li></ul></div>
-    <div class="card"><h3><span class="tag warn">warn</span> 6 tests</h3><p>load, log it</p><ul>
-      <li>W5 default depths: <b>68%</b></li><li>W6 lost characters: <b>298</b></li><li>W3 at sea: 127 (4.6%)</li></ul></div>
+<!-- 8 DATA MODEL ========================================================= -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>Load</div>
+  <h2>A star with a stated grain, loaded idempotently</h2><div class="trace"></div>
+  <div class="g64">
+    <img src="../diagrams/star_schema.png" style="width:100%">
+    <div>
+      <ul>
+        <li><b>fact_earthquake</b>: one row per earthquake (USGS id).</li>
+        <li><b>fact_place_exposure</b>: one row per earthquake × town within 50 km (151,879). Kept apart, or every count would multiply.</li>
+        <li><b>dim_sequence</b> <span class="pill pn">NEW</span>: one row per main shock (872).</li>
+        <li><b>dim_event_version</b>: type 2 history. Real revisions caught: <code>us7000tvs8</code> M4.1 → 4.2, <code>us6000ucv1</code> M4.2 → 4.3.</li>
+        <li>One transaction: upsert, delete what left the source, R1–R8, commit or roll back.</li>
+      </ul>
+    </div>
   </div>
-  <p style="margin-top:0.3in;font-size:21pt;text-align:center"><b>2,758</b> raw records = <b>5</b> older versions + <b>1</b> quarantined + <b>2,752</b> loaded</p>
-  <div class="foot"><span class="who">Sireen</span><span>9</span></div>
+  <div class="who">Presented by <b>Tala</b></div><div class="num">8</div>
 </section>
 
-<!-- 10 -->
-<section class="s"><div class="bar"></div>
-  <h2>Star schema<small>grain: one row per earthquake (USGS event id)</small></h2>
-  <div class="grid2" style="grid-template-columns:1.55fr 1fr">
-    <img class="full" src="../diagrams/star_schema.png">
-    <ul style="margin-top:0">
-      <li><code>fact_earthquake</code>: 2,752 rows</li>
-      <li><code>fact_place_exposure</code>: one row per earthquake and town within 50 km, 151,611 rows; kept apart to avoid the duplicate trap</li>
-      <li>dimensions: date, place, country, magnitude band</li>
-      <li><code>dim_event_version</code>: <b>type 2</b>, every USGS revision (valid_from, valid_to, is_current)</li>
-      <li>SQLite, one transaction, upsert on natural keys</li></ul>
+<!-- 9 LIVE DEMO ========================================================== -->
+<section class="s dark">
+  <div class="kick"><span class="dot"></span>Live demonstration</div>
+  <h2>One command, then the proof that a re-run changes nothing</h2><div class="trace" style="filter:brightness(1.4)"></div>
+  <div class="g2" style="gap:34px">
+<pre style="font-size:15.5px"><span class="p">$</span> python run_pipeline.py
+<span class="c">  extract → stage → test → load, about 15 s</span>
+<span class="k">INFO</span> BR-7: 2,758 earthquakes = 872 main shocks
+     + 1,886 aftershocks
+<span class="w">WARN</span> test Q7 quarantine FAIL | 1 row(s)
+<span class="k">INFO</span> test S5 stop PASS | 2,791 raw = 32 older
+     versions + 1 quarantined + 2,758 loaded
+<span class="g">INFO</span> finished: success, fingerprint e031f920ba8da086
+
+<span class="p">$</span> python scripts/check_rerun.py
+<span class="g">  8 tables, same SHA-256 twice: "The second run
+  produced exactly the same tables."</span>
+
+<span class="p">$</span> python dashboard/app.py   <span class="c"># http://127.0.0.1:8050</span></pre>
+    <div>
+      <div class="finding" style="font-size:19px">What to watch in the log: every join's <b>rows in = rows out</b>, every test with its <b>severity</b>, the <b>row accounting</b>, the <b>watermark</b>, the <b>fingerprint</b>.</div>
+      <table style="margin-top:16px;color:#0f172a;background:#fff;font-size:15px">
+        <tr><th>Table</th><th class="n">Rows</th><th>run 1 = run 2</th></tr>
+        <tr><td>dim_sequence</td><td class="n">872</td><td><code>2df7bd944da0e062</code></td></tr>
+        <tr><td>fact_earthquake</td><td class="n">2,758</td><td><code>6c029e1f4429e009</code></td></tr>
+        <tr><td>fact_place_exposure</td><td class="n">151,879</td><td><code>3a41afa84f2c0b64</code></td></tr>
+      </table>
+    </div>
   </div>
-  <div class="foot"><span class="who">Tala</span><span>10</span></div>
+  <div class="who">Presented by <b>Tala</b> (live)</div><div class="num">9</div>
 </section>
 
-<!-- 11 -->
-<section class="s"><div class="bar"></div>
-  <h2>Live demonstration</h2>
-<pre style="font-size:15pt">$ python run_pipeline.py              <span class="hl"># incremental run: extract, stage, test, load, log</span>
-$ python scripts/run_report.py        <span class="hl"># run_log, test results, quarantine, joins</span>
-$ python scripts/check_rerun.py       <span class="hl"># rebuild twice: same fingerprints</span>
-$ python dashboard/app.py             <span class="hl"># http://127.0.0.1:8050</span></pre>
-  <div class="grid3" style="margin-top:0.25in">
-    <div class="card"><h3>Watch for</h3><p>the watermark and overlap, the join counts, the test results, the row accounting</p></div>
-    <div class="card"><h3>Then</h3><p>the quarantine table: why each row was set aside</p></div>
-    <div class="card"><h3>Backup</h3><p>if the network fails: <code>--skip-extract</code> rebuilds from the raw layer</p></div>
+<!-- 10 ANSWER ============================================================ -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>The answer: how often</div>
+  <h2>2023 looks like twelve years, until aftershocks are grouped</h2><div class="trace"></div>
+  <div class="g46">
+    <div>
+      <img class="shot" src="../report_src/assets/dash_per_year_all_chart.png">
+    </div>
+    <div>
+      <img class="shot" src="../report_src/assets/dash_kpis_all.png" style="margin-bottom:16px">
+      <table>
+        <tr><th></th><th class="n">2017</th><th class="n">2019</th><th class="n">2021</th><th class="n">2023</th><th class="n">2025</th></tr>
+        <tr><td>Every earthquake</td><td class="n">97</td><td class="n">72</td><td class="n">55</td><td class="n"><b>644</b></td><td class="n">146</td></tr>
+        <tr class="hot"><td>Main shocks</td><td class="n">37</td><td class="n">49</td><td class="n">38</td><td class="n"><b>98</b></td><td class="n">57</td></tr>
+      </table>
+      <div class="finding" style="margin-top:16px">Turkey: <b>33 to 54 independent earthquakes a year</b> (95 in 2023). Cyprus 22 in ten years, Lebanon 5. An independent <b>M5+ every 52 days</b> across the three countries.</div>
+    </div>
   </div>
-  <div class="foot"><span class="who">Sireen</span><span>11</span></div>
+  <div class="who">Presented by <b>Tala</b></div><div class="num">10</div>
 </section>
 
-<!-- 12 -->
-<section class="s"><div class="bar"></div>
-  <h2>The answer: how often<small>14 Nov 2016 to 14 Nov 2026, M4+, country by BR-1</small></h2>
-  <div class="k"><div><b>1,417</b><span>Turkey · 120 M5+ · 13 M6+</span></div><div><b>41</b><span>Cyprus · strongest M6.6, off Paphos, 2022</span></div>
-    <div><b>5</b><span>Lebanon · all below M4.5</span></div><div><b>640</b><span>Turkey in 2023 alone (Kahramanmaraş)</span></div></div>
-  <img src="per_year.png" style="height:4.0in">
-  <div class="foot"><span class="who">Tala</span><span>12 · * partial years</span></div>
-</section>
-
-<!-- 13 -->
-<section class="s"><div class="bar"></div>
-  <h2>The answer: where, and which towns</h2>
-  <div class="grid2">
-    <img class="full" src="top_cities.png">
-    <ul style="margin-top:0">
-      <li>two belts: the <b>East Anatolian Fault</b> (Hatay to Malatya) and the <b>Aegean coast</b></li>
-      <li>towns of 10,000+: <b>Çelikhan 185</b>, Yeşilyurt 173, Göksun 171</li>
-      <li>cities of 100,000+: <b>Malatya 162</b>, Adıyaman 118, Kahramanmaraş 107</li>
-      <li>1,427 of 1,463 earthquakes had a town within 50 km; 262 had a million people within 50 km</li>
-      <li>Cyprus: Paphos 26 · Lebanon: no town above 3</li></ul>
+<!-- 11 WHERE ============================================================== -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>The answer: where</div>
+  <h2>Two belts: the East Anatolian Fault and the Aegean coast</h2><div class="trace"></div>
+  <div class="g64">
+    <img class="shot" src="../report_src/assets/dash_map_all.png">
+    <div>
+      <ul>
+        <li><b>East Anatolian Fault</b>, Hatay to Malatya and Elazığ: the 2023 sequences.</li>
+        <li><b>Aegean coast</b>, Muğla to the Sea of Marmara, with the Greek islands next door.</li>
+        <li><b>Cyprus</b>: a cluster off Paphos; strongest M6.6, 11 January 2022.</li>
+        <li><b>Lebanon</b>: 5 small earthquakes, three of them offshore.</li>
+      </ul>
+      <div class="finding" style="margin-top:12px">Click a town in the ranking: its 50 km circle appears on the map and its earthquakes in the table (callbacks 1 and 2).</div>
+    </div>
   </div>
-  <div class="foot"><span class="who">Sireen</span><span>13</span></div>
+  <div class="who">Presented by <b>Tala</b></div><div class="num">11</div>
 </section>
 
-<!-- 14 -->
-<section class="s"><div class="bar"></div>
-  <h2>The dashboard<small>3 charts and 2 tables · callbacks: filters &rarr; summary; filters + clicked town &rarr; map and events</small></h2>
-  <img src="../img/dashboard_town.png" style="width:100%;height:5.25in;object-fit:cover;object-position:top;border:1px solid #dbe1e7">
-  <div class="foot"><span class="who">Sireen</span><span>14</span></div>
-</section>
-
-<!-- 15 -->
-<section class="s"><div class="bar"></div>
-  <h2>Running it every day</h2>
-  <div class="grid2">
-    <div><ul>
-      <li><b>One command</b>, a log file per run, a <code>run_log</code> row per run</li>
-      <li><b>Re-run proof</b>: 4 runs, same fingerprint <code>b152f50bb04c8535</code></li>
-      <li><b>Scheduling</b>: GitHub Actions, every day 03:17 UTC, data kept in the Actions cache</li>
-      <li><b>CI</b>: 36 pytest tests + an end-to-end run on 202 real earthquakes, twice, on every push</li>
-      <li><b>History</b> (bonus): type 2 versions of each event</li></ul></div>
-    <table>
-      <tr><th>Table</th><th class="n">Rows</th><th>Run 1 = Run 2</th></tr>
-      <tr><td>fact_earthquake</td><td class="n">2,752</td><td><code>e9feadb4…</code></td></tr>
-      <tr><td>fact_place_exposure</td><td class="n">151,611</td><td><code>cd0e966e…</code></td></tr>
-      <tr><td>dim_place</td><td class="n">14,922</td><td><code>2a609c89…</code></td></tr>
-      <tr><td>dim_event_version</td><td class="n">2,752</td><td><code>be217860…</code></td></tr>
-      <tr><td>dim_date</td><td class="n">3,663</td><td><code>130d646b…</code></td></tr>
-    </table>
+<!-- 12 FEATURE INTRO ===================================================== -->
+<section class="s dark">
+  <div class="kick"><span class="dot"></span>What makes SeismicWatch different</div>
+  <h2>We tell main shocks from aftershocks</h2><div class="trace" style="filter:brightness(1.4)"></div>
+  <div class="g2" style="gap:40px;align-items:center">
+    <svg viewBox="0 0 520 330" style="width:100%;font-family:'Fira Sans'">
+      <circle cx="140" cy="160" r="115" fill="rgba(249,115,22,.08)" stroke="#f97316" stroke-dasharray="6 5" stroke-width="2"/>
+      <circle cx="140" cy="160" r="14" fill="#dc2626"/>
+      <g fill="#fbbf24"><circle cx="100" cy="120" r="6"/><circle cx="185" cy="190" r="7"/><circle cx="160" cy="95" r="5"/><circle cx="105" cy="215" r="6"/><circle cx="205" cy="130" r="5"/><circle cx="80" cy="170" r="4"/></g>
+      <circle cx="285" cy="70" r="7" fill="#5eead4"/><text x="298" y="66" fill="#5eead4" font-size="15">outside: a new</text><text x="298" y="84" fill="#5eead4" font-size="15">main shock</text>
+      <line x1="140" y1="160" x2="255" y2="160" stroke="#fca5a5" stroke-width="2"/><text x="180" y="152" fill="#fca5a5" font-size="17" font-weight="700">L km</text>
+      <text x="60" y="305" fill="#94a3b8" font-size="15">space: radius L</text>
+      <line x1="300" y1="250" x2="510" y2="250" stroke="#94a3b8" stroke-width="1.5"/>
+      <rect x="306" y="130" width="160" height="120" fill="rgba(249,115,22,.08)" stroke="#f97316" stroke-dasharray="6 5" stroke-width="2"/>
+      <line x1="306" y1="250" x2="306" y2="136" stroke="#dc2626" stroke-width="6"/>
+      <g stroke="#fbbf24" stroke-width="4"><line x1="314" y1="250" x2="314" y2="185"/><line x1="320" y1="250" x2="320" y2="196"/><line x1="327" y1="250" x2="327" y2="206"/><line x1="338" y1="250" x2="338" y2="214"/><line x1="356" y1="250" x2="356" y2="222"/><line x1="392" y1="250" x2="392" y2="228"/><line x1="440" y1="250" x2="440" y2="233"/></g>
+      <line x1="492" y1="250" x2="492" y2="205" stroke="#5eead4" stroke-width="4"/>
+      <text x="360" y="122" fill="#fdba74" font-size="17" font-weight="700">T days</text>
+      <text x="330" y="305" fill="#94a3b8" font-size="15">time: the next T days</text>
+    </svg>
+    <div>
+      <p style="margin-top:0"><b>BR-7, Gardner-Knopoff windows.</b> Take earthquakes from the largest down. One that nobody claimed is a <b>main shock</b>; it claims every later earthquake inside L km and T days.</p>
+      <table style="color:#0f172a;background:#fff;font-size:16px">
+        <tr><th>Main shock</th><th class="n">M4</th><th class="n">M5</th><th class="n">M6</th><th class="n">M7</th><th class="n">M7.8</th></tr>
+        <tr><td>L (km)</td><td class="n">30</td><td class="n">40</td><td class="n">53</td><td class="n">71</td><td class="n">89</td></tr>
+        <tr><td>T (days)</td><td class="n">41</td><td class="n">144</td><td class="n">499</td><td class="n">918</td><td class="n">974</td></tr>
+      </table>
+      <p style="margin-top:14px">New in the warehouse: <code>dim_sequence</code>, main-shock columns, test <b>R8</b>, a dashboard switch and two tabs, and a daily alert.</p>
+    </div>
   </div>
-  <div class="foot"><span class="who">Tala</span><span>15</span></div>
+  <div class="who">Presented by <b>Sireen</b></div><div class="num">12</div>
 </section>
 
-<!-- 16 -->
-<section class="s"><div class="bar"></div>
-  <h2>Limitations and next steps</h2>
-  <ul>
-    <li><b>Nearest town &ne; who felt it</b>: BR-1 gives the 2020 Samos M7.0 (117 deaths in Izmir) to Greece</li>
-    <li><b>Aftershocks counted one by one</b>: decluster before comparing years</li>
-    <li><b>76% of places have no population</b>: a population grid (WorldPop, GHSL) would be fairer</li>
-    <li><b>Mixed magnitude types, default depths</b>: add a national catalogue (AFAD, CNRS Lebanon)</li>
-    <li><b>Wikipedia covers Turkey only</b> · the Actions cache expires after 7 idle days</li>
-  </ul>
-  <div class="foot"><span class="who">Sireen</span><span>16</span></div>
+<!-- 13 SEQUENCES ========================================================== -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>Sequences tab</div>
+  <h2>Watch a sequence die down</h2><div class="trace"></div>
+  <div class="g46">
+    <div><img class="shot" src="../report_src/assets/dash_seq_bars.png" style="height:440px;width:auto;max-width:100%">
+      <p class="cap">Largest sequences; a click opens one (callbacks 3 and 4).</p></div>
+    <div><img class="shot" src="../report_src/assets/dash_seq_detail_m78.png" style="height:440px;width:auto;max-width:100%">
+      <p class="cap">M7.8, 6 February 2023: 170 aftershocks; half in the first 1.1 days, then fewer and fewer for 621 days (Omori's law). The M7.5 nine hours later belongs to it.</p></div>
+  </div>
+  <div class="who">Presented by <b>Sireen</b></div><div class="num">13</div>
 </section>
 
-<!-- 17 -->
-<section class="s title"><div class="bar"></div>
-  <h1 style="margin-top:1.6in">Thank you</h1>
-  <p>Questions?</p>
-  <div class="names">github.com/talamezher/seismicwatch<br>
-  Data: USGS (public domain) · GeoNames (CC BY 4.0) · Wikipedia (CC BY-SA 4.0)</div>
+<!-- 14 RANKING FLIP ======================================================= -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>Which towns</div>
+  <h2>One switch changes the most exposed towns</h2><div class="trace"></div>
+  <div class="g2" style="gap:26px">
+    <div><img class="shot" src="../report_src/assets/dash_towns_all.png"><p class="cap"><b>Every earthquake:</b> Çelikhan 185, Yeşilyurt 173, Göksun 171: all near the 2023 ruptures.</p></div>
+    <div><img class="shot" src="../report_src/assets/dash_towns_main.png"><p class="cap"><b>Main shocks only:</b> Sarigerme 28, Dalaman 26, Ortaca 23 on the Muğla coast: many separate earthquakes.</p></div>
+  </div>
+  <div class="who">Presented by <b>Tala</b></div><div class="num">14</div>
+</section>
+
+<!-- 15 WHO FEELS IT ======================================================= -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>Who feels it tab</div>
+  <h2>Borders do not stop earthquakes</h2><div class="trace"></div>
+  <div class="g2" style="gap:28px">
+    <div><img class="shot" src="../report_src/assets/dash_reach.png">
+      <p class="cap">BR-8: an earthquake reaches a country when one of its towns is within 50 km.</p></div>
+    <div>
+      <ul>
+        <li><b>134</b> earthquakes reached Turkish towns <b>from abroad</b>: 95 from Greece, including the Samos M7.0 of 2020 (117 deaths in Izmir).</li>
+        <li><b>Lebanon</b>: 5 reached its towns, 3 from abroad (northern Israel 2018, Syria 2023).</li>
+        <li><b>Return periods</b> (independent, within 50 km): Malatya and Adıyaman M5+ every 2.5 years; Paphos M4+ every 0.9 years; Qâna M4+ every 3.3 years.</li>
+      </ul>
+      <div class="finding" style="margin-top:8px"><b>Daily alert (BR-9).</b> Replayed on real data from the 25 November baseline: one GitHub issue, the <b>M5.4 of 3 December 2026</b> near Güneyalıç (Çorum), reaching Osmancık.</div>
+    </div>
+  </div>
+  <div class="who">Presented by <b>Tala</b></div><div class="num">15</div>
+</section>
+
+<!-- 16 RELIABILITY ======================================================= -->
+<section class="s">
+  <div class="kick"><span class="dot"></span>Running every day</div>
+  <h2>Scheduled, tested, and it remembers history</h2><div class="trace"></div>
+  <div class="g3">
+    <div class="card"><span class="pill pt">SCHEDULING</span><h3 style="margin-top:10px">Daily at 03:17 UTC</h3>
+      <p>GitHub Actions restores <code>data/</code> from the cache, runs incrementally, posts the alert, saves the cache.</p>
+      <div class="big o" style="font-size:52px;margin-top:8px">15 / 15</div><div class="lbl">runs succeeded, 8 by schedule; one row each in <code>run_log</code></div></div>
+    <div class="card"><span class="pill" style="background:#6d28d9">HISTORY</span><h3 style="margin-top:10px">Type 2 dimension</h3>
+      <p>Each USGS revision is a new version with <code>valid_from</code>, <code>valid_to</code>, <code>is_current</code>.</p>
+      <div class="big" style="font-size:52px;margin-top:8px;color:#6d28d9">2 real</div><div class="lbl">revisions caught by the daily runs: 2,760 versions for 2,758 earthquakes</div></div>
+    <div class="card"><span class="pill ps">CI</span><h3 style="margin-top:10px">On every push</h3>
+      <p>42 pytest tests, then an end-to-end run, twice, on 202 real earthquakes, compared table by table.</p>
+      <div class="big" style="font-size:52px;margin-top:8px;color:#15803d">42 ✓</div><div class="lbl">tests: rules on their edges, retries, watermark, rollback, declustering, every dashboard callback</div></div>
+  </div>
+  <div style="position:relative;margin-top:26px"><div style="position:absolute;left:5%;right:5%;top:8px;height:2px;background:#e2e8f0"></div>
+  <div style="display:flex;position:relative"><div style="flex:1;text-align:center"><div style="width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#c2410c;border:3px solid #fed7aa"></div><div style="font-weight:700;font-size:15px">25 Nov</div><div style="font-size:12.5px;color:#64748b">full + incr. + 2 replays</div><div style="font-size:13px">2,752 loaded</div></div><div style="flex:1;text-align:center"><div style="width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#c2410c;border:3px solid #fed7aa"></div><div style="font-weight:700;font-size:15px">26 Nov</div><div style="font-size:12.5px;color:#64748b">daily</div><div style="font-size:13px">2,752 loaded</div></div><div style="flex:1;text-align:center"><div style="width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#c2410c;border:3px solid #fed7aa"></div><div style="font-weight:700;font-size:15px">27 Nov</div><div style="font-size:12.5px;color:#64748b">daily</div><div style="font-size:13px">2,754 loaded</div></div><div style="flex:1;text-align:center"><div style="width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#6d28d9;border:3px solid #ddd6fe"></div><div style="font-weight:700;font-size:15px">28 Nov</div><div style="font-size:12.5px;color:#64748b">daily · new version</div><div style="font-size:13px">2,754 loaded</div></div><div style="flex:1;text-align:center"><div style="width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#c2410c;border:3px solid #fed7aa"></div><div style="font-weight:700;font-size:15px">29 Nov</div><div style="font-size:12.5px;color:#64748b">daily</div><div style="font-size:13px">2,754 loaded</div></div><div style="flex:1;text-align:center"><div style="width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#c2410c;border:3px solid #fed7aa"></div><div style="font-weight:700;font-size:15px">30 Nov</div><div style="font-size:12.5px;color:#64748b">daily</div><div style="font-size:13px">2,755 loaded</div></div><div style="flex:1;text-align:center"><div style="width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#6d28d9;border:3px solid #ddd6fe"></div><div style="font-weight:700;font-size:15px">1 Dec</div><div style="font-size:12.5px;color:#64748b">daily · new version</div><div style="font-size:13px">2,755 loaded</div></div><div style="flex:1;text-align:center"><div style="width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#c2410c;border:3px solid #fed7aa"></div><div style="font-weight:700;font-size:15px">3 Dec</div><div style="font-size:12.5px;color:#64748b">daily</div><div style="font-size:13px">2,756 loaded</div></div><div style="flex:1;text-align:center"><div style="width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:#c2410c;border:3px solid #fed7aa"></div><div style="font-weight:700;font-size:15px">4 Dec</div><div style="font-size:12.5px;color:#64748b">daily + incr. + 2 replays</div><div style="font-size:13px">2,758 loaded</div></div></div></div>
+  <div class="who">Presented by <b>Sireen</b> · extensions: scheduling, history, CI (one beyond the two required)</div><div class="num">16</div>
+</section>
+
+<!-- 17 LIMITS + CLOSE ===================================================== -->
+<section class="s dark">
+  <img src="../report_src/assets/helicorder_dark.svg" style="position:absolute;left:-40px;bottom:-40px;width:900px;opacity:.18">
+  <div class="kick"><span class="dot"></span>Limitations and next steps</div>
+  <h2>What we would do next</h2><div class="trace" style="filter:brightness(1.4)"></div>
+  <div class="g2" style="gap:44px;position:relative">
+    <ul>
+      <li><b>Circles split long ruptures</b>: Kahramanmaraş (350 km) gives three sequences. Windows along the fault, or ETAS.</li>
+      <li><b>Return periods are counts</b>: four events in ten years is not a probability.</li>
+      <li><b>Populations</b>: 76% unknown in GeoNames; a population grid would be fairer.</li>
+      <li><b>Operations</b>: the Actions cache expires after 7 idle days; move <code>data/</code> to object storage, keep fewer GeoNames copies.</li>
+    </ul>
+    <div style="text-align:left;padding-top:20px">
+      <div style="font-family:'Archivo Black';font-size:64px;color:#fff;line-height:1.05">Thank you.<br><span style="color:#f97316">Questions?</span></div>
+      <p style="color:#cbd5e1;margin-top:22px">github.com/talamezher/seismicwatch · tag v1.0<br>Report: <code>docs/report.pdf</code></p>
+    </div>
+  </div>
+  <div class="who">Presented by <b>Sireen</b> and <b>Tala</b></div><div class="num">17</div>
 </section>
 
 </body>
