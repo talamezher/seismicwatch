@@ -1,9 +1,9 @@
 name: Snapshot run
 
-# Manual run that builds everything from scratch on a GitHub runner:
-# full extraction, then an incremental run, then the re-run (idempotency) proof.
-# It seeds the cache that the daily workflow continues from, and publishes the
-# logs and the warehouse to the branch pipeline-snapshot for the report.
+# Manual run for the report. It continues from the data the daily runs left in the cache
+# (or starts with a full extraction when there is none), runs the pipeline once more, then
+# the re-run (idempotency) proof and the alert step, saves the data for the next daily run,
+# and publishes the logs and the warehouse to the branch pipeline-snapshot.
 on:
   push:
     paths: [".github/workflows/snapshot.yml"]
@@ -28,16 +28,26 @@ jobs:
           cache: pip
       - name: Install the pinned packages
         run: pip install -r requirements.txt
-      - name: Run 1, full extraction
+      - name: Restore the daily runs' data
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: seismicwatch-data-${{ github.run_id }}
+          restore-keys: seismicwatch-data-
+      - name: Full extraction when there is no earlier data
+        if: steps.restore.outputs.cache-matched-key == ''
         run: python run_pipeline.py --full
-      - name: Run 2, incremental
+      - name: Incremental run on top of the daily runs
         run: python run_pipeline.py
       - name: Runs 3 and 4, rebuild from raw twice (idempotency proof)
         run: python scripts/check_rerun.py | tee rerun_proof.md
+      - name: Alert step (BR-9), written to a file only
+        run: python scripts/alert.py --out alert_preview.md
       - name: Job summary
         if: always()
         run: python scripts/run_report.py >> "$GITHUB_STEP_SUMMARY"
-      - name: Seed the cache for the daily runs
+      - name: Save the data for the daily runs
         uses: actions/cache/save@v4
         with:
           path: data
@@ -47,7 +57,7 @@ jobs:
         run: |
           mkdir -p /tmp/snap
           cp -r data logs /tmp/snap/ || true
-          cp rerun_proof.md /tmp/snap/ || true
+          cp rerun_proof.md alert_preview.md /tmp/snap/ 2>/dev/null || true
           cd /tmp/snap
           git init -q && git checkout -q -b pipeline-snapshot
           git add -A
