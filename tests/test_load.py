@@ -21,8 +21,8 @@ def _pipeline_frames(make_feature, run_date, features):
                            "population": pd.array([426381, 1916100], dtype="Int64"),
                            "modified_on": pd.to_datetime(["2024-01-01", "2024-01-01"])})
     wiki = pd.DataFrame(columns=["wiki_id", "quake_date", "place", "magnitude", "deaths"])
-    ev, pairs, _ = enrich.build(events, places, wiki, run_date)
-    return ev, pairs, places, versions
+    ev, pairs, seq, _ = enrich.build(events, places, wiki, run_date)
+    return ev, pairs, places, versions, seq
 
 
 def test_second_load_gives_identical_tables(tmp_config, make_feature, run_date):

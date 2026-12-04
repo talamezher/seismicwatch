@@ -203,6 +203,10 @@ def relationship_sql():
         ("R5", "fact_earthquake.event_version_key is the current version in dim_event_version",
          "SELECT COUNT(*) FROM fact_earthquake f LEFT JOIN dim_event_version v "
          "ON v.event_version_key = f.event_version_key AND v.is_current = 1 WHERE v.event_version_key IS NULL"),
+        ("R8", "fact_earthquake.mainshock_id exists in dim_sequence, and every sequence's main shock is a main shock",
+         "SELECT (SELECT COUNT(*) FROM fact_earthquake f LEFT JOIN dim_sequence s USING (mainshock_id) "
+         "WHERE s.mainshock_id IS NULL) + (SELECT COUNT(*) FROM dim_sequence s LEFT JOIN fact_earthquake f "
+         "ON f.event_id = s.mainshock_id AND f.is_mainshock = 1 WHERE f.event_id IS NULL)"),
         ("R6", "fact_place_exposure rows point to an earthquake and a place that exist",
          "SELECT COUNT(*) FROM fact_place_exposure x LEFT JOIN fact_earthquake f USING (event_id) "
          "LEFT JOIN dim_place p ON p.place_key = x.place_key WHERE f.event_id IS NULL OR p.place_key IS NULL"),
