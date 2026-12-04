@@ -7,6 +7,13 @@ A data pipeline built for DSC 620 Data Engineering (Lebanese American University
 Tala Mezher and Sireen Hammoud. It pulls three sources, keeps the raw data untouched, cleans and tests
 it, loads a star schema into SQLite and answers the question in a Dash dashboard.
 
+What sets it apart: it **tells main shocks from aftershocks**. One large earthquake brings hundreds of
+aftershocks, so a plain count says more about 2023 than about the region. SeismicWatch groups every
+earthquake into a sequence (Gardner-Knopoff windows, rule BR-7), counts independent earthquakes,
+shows each sequence decaying over time, counts the earthquakes that **reach** a country's towns even
+from across a border (BR-8), and **opens a GitHub issue** after a daily run when a new earthquake
+reaches a town of Lebanon or Cyprus (M4+) or Turkey (M5+) (BR-9).
+
 ![SeismicWatch dashboard](docs/img/dashboard_overview.png)
 
 ## The answer, in short (14 Nov 2016 to 14 Nov 2026)
@@ -14,13 +21,17 @@ it, loads a star schema into SQLite and answers the question in a Dash dashboard
 | | Turkey | Cyprus | Lebanon |
 |---|---:|---:|---:|
 | M4+ earthquakes | 1,417 | 41 | 5 |
-| of which M5+ | 120 | 6 | 0 |
+| of which main shocks (independent) | 484 | 22 | 5 |
+| M5+ / independent M5+ | 120 / 65 | 6 / 5 | 0 / 0 |
 | strongest | M7.8 (6 Feb 2023) | M6.6 (11 Jan 2022) | M4.4 (22 Feb 2023) |
+| reached by (a town within 50 km) | 1,521, 134 from abroad | 38 | 5, 3 from abroad |
 
-The 2023 Kahramanmaraş sequence alone gives 640 of Turkey's 1,417 earthquakes. The most exposed towns
-of 10,000 people or more are Çelikhan (185 M4+ earthquakes within 50 km), Yeşilyurt, Doğanşehir, Göksun
-and Yakınca; among large cities, Malatya (162), Adıyaman (118) and Kahramanmaraş (107). Details,
-caveats and method: [docs/report.pdf](docs/report.pdf).
+Two earthquakes in three are aftershocks: 952 of the 1,463. In 2023, 546 of the three countries'
+644 earthquakes were aftershocks. Counted one by one, the most exposed towns (10,000 people or
+more) are all near the 2023 ruptures: Çelikhan (185 within 50 km), Yeşilyurt, Göksun. Counted by
+main shock, the ranking changes: Sarigerme (28), Dalaman (26) and the Muğla coast lead, hit by many
+separate earthquakes rather than one sequence. One independent M5+ earthquake struck the three
+countries every 52 days on average. Details, caveats and method: [docs/report.pdf](docs/report.pdf).
 
 ## Sources
 
@@ -55,8 +66,9 @@ watermark, with a one-day overlap). Other commands:
 | `python run_pipeline.py --skip-extract` | rebuild staging and the warehouse from the raw layer, no network |
 | `python scripts/check_rerun.py` | rebuild twice and compare the warehouse fingerprints (idempotency proof) |
 | `python scripts/run_report.py` | last runs, data tests, quarantine and joins, as Markdown |
+| `python scripts/alert.py --out alert.md` | write the alert for new earthquakes reaching our towns (BR-9); the first call only records a baseline |
 | `python -m src.transform.profile` | profile the raw sources into `docs/profiling.md` |
-| `pytest` | 36 unit and end-to-end tests |
+| `pytest` | 42 unit and end-to-end tests |
 
 Each run writes `logs/pipeline_<run id>.log` and one row in the `run_log` table. No source needs an
 API key; `.env` (never committed) only holds the contact e-mail and optional settings.
@@ -71,23 +83,33 @@ API key; `.env` (never committed) only holds the contact e-mail and optional set
 2. **Stage** (`src/transform/staging.py`): one table per source (`stg_events`, `stg_places`,
    `stg_wiki_quakes`, saved as Parquet): rename, cast, standardize, placeholders to missing, newest
    version / duplicates, flag invalid rows.
-3. **Test** (`src/quality/checks.py`): 27 data tests with a severity: quarantine (Q1-Q7, P1, K1),
-   stop (S1-S5, R1-R7) or warn (W1-W6). Failing rows go to the `quarantine` table with their reason.
+3. **Test** (`src/quality/checks.py`): 28 data tests with a severity: quarantine (Q1-Q7, P1, K1),
+   stop (S1-S5, R1-R8) or warn (W1-W6). Failing rows go to the `quarantine` table with their reason.
 4. **Join and apply the rules** (`src/transform/enrich.py`, `rules.py`): nearest town, towns within
-   50 km, Wikipedia matches, every join checked with `validate=` and a row count; six business rules,
-   documented in [docs/business_rules.md](docs/business_rules.md).
+   50 km, Wikipedia matches, main shock of each earthquake (`src/transform/sequences.py`), every join
+   checked with `validate=` and a row count; nine business rules, documented in
+   [docs/business_rules.md](docs/business_rules.md).
 5. **Load** (`src/load/`): star schema in `data/warehouse/seismicwatch.db`, idempotent upsert in one
    transaction, relationship tests before commit.
-6. **Serve** (`dashboard/app.py`): map, earthquakes per year, most exposed towns, documented
-   earthquakes and the events near a selected town.
+6. **Serve** (`dashboard/app.py`): three tabs, five callbacks, and a switch between "every earthquake"
+   and "main shocks only". *Where and how often*: headline numbers, map, earthquakes per year (main
+   shocks and aftershocks), documented earthquakes, most exposed towns and the earthquakes near a
+   selected town. *Sequences*: the largest sequences, and a click shows one unfolding over time.
+   *Who feels it*: earthquakes centred in each country versus reaching its towns, and how often an
+   independent M5+ earthquake strikes near each town.
+7. **Alert** (`scripts/alert.py`, daily workflow only): a GitHub issue for every new earthquake that
+   reaches our towns (BR-9), each one reported once.
 
 ## Data model
 
 ![Star schema](docs/diagrams/star_schema.png)
 
 `fact_earthquake`: one row per earthquake (USGS event id). `fact_place_exposure`: one row per
-earthquake and populated place within 50 km. `dim_event_version` keeps every version USGS published
-of an event (type 2 slowly changing dimension).
+earthquake and populated place within 50 km. `dim_sequence`: one row per main shock with its
+aftershocks (BR-7). `dim_event_version` keeps every version USGS published of an event (type 2 slowly
+changing dimension).
+
+![Architecture](docs/diagrams/architecture.png)
 
 ## Extensions
 
@@ -95,19 +117,23 @@ of an event (type 2 slowly changing dimension).
   at 03:17 UTC; `data/` is kept between runs in the Actions cache, and each run adds a row to `run_log`.
 - **Continuous integration**: [.github/workflows/ci.yml](.github/workflows/ci.yml) runs the unit tests
   and an end-to-end run, twice, on a sample of real raw records (`tests/fixtures/raw`) on every push.
-- **History** (bonus): `dim_event_version` is a type 2 dimension of USGS revisions.
+- **History** (bonus): `dim_event_version` is a type 2 dimension of USGS revisions. The daily runs
+  have already recorded two real revisions: `us7000tvs8` (M4.1 to 4.2, 27 Nov 2026) and `us6000ucv1`
+  (M4.2 to 4.3, epicentre moved 5 km, 30 Nov 2026).
+- **Beyond the list**: aftershock-aware counting (BR-7), country reach (BR-8) and the daily alert
+  (BR-9).
 
 ## Layout
 
 ```
 run_pipeline.py          one command: extract, transform, test, load
 src/extract/             usgs.py, geonames.py, wikipedia.py, http.py (polite client), manifest.py
-src/transform/           staging.py, enrich.py (joins), rules.py, geo.py, profile.py
+src/transform/           staging.py, enrich.py (joins), rules.py, sequences.py (BR-7), geo.py, profile.py
 src/quality/             checks.py (data tests, severities, quarantine)
 src/load/                schema.sql, warehouse.py
 dashboard/               app.py, queries.py, assets/ (styles, map outlines)
 tests/                   pytest; fixtures/raw is a sample of real raw files
-scripts/                 check_rerun.py, run_report.py, make_fixtures.py
+scripts/                 alert.py (BR-9), check_rerun.py, run_report.py, make_fixtures.py
 docs/                    report.pdf, slides.pdf, diagrams/, business_rules.md, profiling.md, img/
 ```
 

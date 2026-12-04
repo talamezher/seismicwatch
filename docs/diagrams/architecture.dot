@@ -1,25 +1,27 @@
 digraph G {
-  rankdir=TB; splines=spline; nodesep=0.4; ranksep=0.42; newrank=true;
-  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#4a5560", penwidth=1.1, margin="0.15,0.07"];
-  edge [color="#5b6774", arrowsize=0.7, fontname="Helvetica", fontsize=9.5, fontcolor="#5b6774"];
-  usgs [label="USGS earthquake catalogue\nAPI (GeoJSON), paged with limit/offset,\nincremental with updatedafter", fillcolor="#fde2dd"];
-  geo  [label="GeoNames dumps\nfiles LB, TR, CY, cities1000\n(zipped TSV, UTF-8)", fillcolor="#fdf0d5"];
-  wiki [label="Wikipedia web page\nList of earthquakes in Turkey\n(HTML tables)", fillcolor="#e2eefa"];
+  rankdir=TB; splines=spline; nodesep=0.38; ranksep=0.40; newrank=true; bgcolor="white";
+  node [shape=box, style="rounded,filled", fontname="Fira Sans", fontsize=11, color="#0b1324", penwidth=1.1, margin="0.16,0.08", fontcolor="#0f172a"];
+  edge [color="#475569", arrowsize=0.7, fontname="Fira Sans", fontsize=9.5, fontcolor="#475569"];
+  usgs [label=<<b>USGS earthquake catalogue</b><br/>API (GeoJSON) · limit/offset paging<br/>incremental with updatedafter>, fillcolor="#fed7aa", color="#c2410c"];
+  geo  [label=<<b>GeoNames dumps</b><br/>files LB, TR, CY, cities1000<br/>zipped TSV, UTF-8>, fillcolor="#fef3c7", color="#ca8a04"];
+  wiki [label=<<b>Wikipedia web page</b><br/>List of earthquakes in Turkey<br/>HTML tables, robots.txt checked>, fillcolor="#ccfbf1", color="#0f766e"];
   {rank=same; usgs; geo; wiki;}
-  client [label="EXTRACT  src/extract\nPoliteSession: User-Agent + contact, 60 s timeout, 1 s between requests,\nretry 429/5xx with backoff, never other 4xx · USGS: checkpoint per year window,\nwatermark + 1-day overlap · GeoNames: If-Modified-Since · Wikipedia: robots.txt", fillcolor="#ffffff"];
-  raw [label="RAW layer  data/raw/   (never edited, re-runs replace, never duplicate)\nfiles exactly as received + manifest.jsonl: source, URL, time, records, bytes, SHA-256", fillcolor="#e9e3d7", shape=cylinder];
-  stg [label="STAGING  data/staging/*.parquet\nstg_events · stg_places · stg_wiki_quakes\n1 rename 2 cast 3 standardize\n4 placeholders → missing 5 newest version 6 flag", fillcolor="#e4e9ee"];
-  tests [label="DATA TESTS  src/quality\nQ1-Q6, P1, K1 → quarantine (with reason)\nS1-S5, R1-R7 → stop (load nothing)\nW1-W4 → warn (log)", fillcolor="#fff4f2"];
-  enrich [label="JOINS + RULES  src/transform\nJ1 nearest town · J2 Wikipedia list\nJ3 towns within 50 km (row counts checked)\nBR-1 country · BR-2 band · BR-3 exposure ...", fillcolor="#e4e9ee"];
+  client [label=<<b>EXTRACT</b>  src/extract  ·  PoliteSession: honest User-Agent + contact, 60 s timeout, 1 s between requests,<br/>retry 429/5xx with backoff, never other 4xx  ·  USGS: checkpoint per year window, watermark + 1-day overlap<br/>GeoNames: If-Modified-Since  ·  Wikipedia: robots.txt first>, fillcolor="#ffffff"];
+  raw [label=<<b>RAW</b>  data/raw/  (never edited; a re-run replaces, never duplicates)<br/>files exactly as received + manifest.jsonl: source, URL, time, records, bytes, SHA-256>, fillcolor="#e7e5e4", shape=cylinder];
+  stg [label=<<b>STAGING</b>  data/staging/*.parquet<br/>stg_events · stg_places · stg_wiki_quakes<br/>rename · cast · standardize · placeholders<br/>newest version · duplicates · flag>, fillcolor="#e2e8f0"];
+  tests [label=<<b>DATA TESTS</b>  src/quality  (28, every run)<br/>Q1-Q7, P1, K1 → quarantine, with reason<br/>S1-S5, R1-R8 → stop, load nothing<br/>W1-W6 → warn, log>, fillcolor="#fee2e2", color="#b91c1c"];
+  enrich [label=<<b>JOINS + RULES</b>  src/transform<br/>nearest town · towns within 50 km · Wikipedia<br/>BR-1…BR-6 country, band, exposure, depth, period<br/><font color="#c2410c"><b>BR-7 main shock / aftershock sequences</b></font>>, fillcolor="#e2e8f0"];
   {rank=same; stg; tests; enrich;}
-  wh [label="WAREHOUSE  SQLite  data/warehouse/seismicwatch.db\nstar schema: fact_earthquake, fact_place_exposure, 5 dimensions\nidempotent upsert in one transaction · run_log · quarantine · test results", fillcolor="#dcefe3", shape=cylinder];
-  dash [label="DASHBOARD  dashboard/app.py (Dash)\nmap · per year · exposed towns · event table\n2 callbacks, read-only SQL", fillcolor="#e7e1f5"];
-  run [label="run_pipeline.py\none command · log file\nrun_log row", shape=note, fillcolor="#ffffff"];
-  gha [label="GitHub Actions\ndaily 03:17 UTC (schedule)\nCI on every push", shape=note, fillcolor="#ffffff"];
+  wh [label=<<b>WAREHOUSE</b>  SQLite  data/warehouse/seismicwatch.db<br/>2 fact tables · 6 dimensions (date, place, country, band, <font color="#c2410c"><b>sequence</b></font>, version SCD2)<br/>idempotent upsert in one transaction · run_log · quarantine · test results · join_log>, fillcolor="#dcfce7", color="#15803d", shape=cylinder];
+  dash [label=<<b>DASHBOARD</b>  dashboard/app.py (Dash)<br/>3 tabs · 5 callbacks · read-only SQL<br/>where and how often · <font color="#c2410c">sequences</font> · <font color="#c2410c">who feels it</font>>, fillcolor="#ede9fe", color="#6d28d9"];
+  alert [label=<<b>ALERT</b>  scripts/alert.py  <font color="#c2410c"><b>(BR-8, BR-9)</b></font><br/>new earthquake reaching a town of<br/>LB or CY (M4+) or TR (M5+) → GitHub issue>, fillcolor="#ffedd5", color="#c2410c"];
+  {rank=same; dash; alert;}
+  run [label="run_pipeline.py\none command · log file · run_log row", shape=note, fillcolor="#ffffff"];
+  gha [label="GitHub Actions\ndaily 03:17 UTC · CI on every push", shape=note, fillcolor="#ffffff"];
   {rank=same; wh; run; gha;}
   usgs -> client; geo -> client; wiki -> client;
   client -> raw [label="  save first, parse later"];
   raw -> stg; stg -> tests -> enrich;
-  enrich -> wh; wh -> dash;
+  enrich -> wh; wh -> dash; wh -> alert [label=" after each daily run"];
   gha -> run [style=dashed, label=" runs"]; run -> wh [style=dashed, dir=back, arrowtail=none];
 }
