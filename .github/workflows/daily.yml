@@ -3,7 +3,8 @@ name: Daily pipeline
 # Extension "scheduling": the pipeline runs by itself every day at 03:17 UTC.
 # The data/ folder (raw layer, watermark, warehouse) is kept between runs in the
 # GitHub Actions cache, so each day is an incremental run on top of the last one,
-# and every run adds a row to the run_log table of the warehouse.
+# and every run adds a row to the run_log table of the warehouse. When a newly loaded
+# earthquake reaches a town of Lebanon or Cyprus (M4+) or Turkey (M5+), the run opens an issue.
 on:
   schedule:
     - cron: "17 3 * * *"
@@ -13,6 +14,10 @@ on:
         description: "Force a full USGS extraction"
         type: boolean
         default: false
+
+permissions:
+  contents: read
+  issues: write                  # the alert step opens an issue
 
 concurrency:
   group: daily-pipeline          # never two runs writing the same data at once
@@ -40,6 +45,14 @@ jobs:
         env:
           SEISMICWATCH_CONTACT_EMAIL: ${{ vars.SEISMICWATCH_CONTACT_EMAIL }}
         run: python run_pipeline.py ${{ inputs.full && '--full' || '' }}
+      - name: Alert when a new earthquake reaches our towns (BR-9)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/alert.py --out alert.md
+          if [ -f alert.md ]; then
+            gh issue create --title "SeismicWatch alert $(date -u +%Y-%m-%d)" --body-file alert.md
+          fi
       - name: Save today's data
         if: always()
         uses: actions/cache/save@v4
