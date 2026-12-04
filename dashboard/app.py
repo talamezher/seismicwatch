@@ -30,6 +30,7 @@ from dashboard import queries as q      # noqa: E402
 from src import config                  # noqa: E402
 
 COUNTRY_COLORS = {"TR": "#c2410c", "LB": "#0f766e", "CY": "#ca8a04"}
+AFTERSHOCK_COLORS = {"TR": "#f6b896", "LB": "#8fd3c8", "CY": "#ecd27f"}   # same hues, lighter
 COUNTRY_NAMES = config.STUDY_COUNTRIES
 GRAPH_CONFIG = {"displaylogo": False, "topojsonURL": "/assets/topojson/"}
 MAP_RANGE = {"lat": [32.3, 42.7], "lon": [25.3, 45.2]}
@@ -234,13 +235,14 @@ def create_app(db_path=None):
             per_year = per_year[per_year["is_mainshock"] == 1]
         fig_year = go.Figure()
         for c in countries:
-            for flag, alpha, kind in [(1, 1.0, "main shocks"), (0, 0.35, "aftershocks")]:
+            for flag, colors, kind in [(1, COUNTRY_COLORS, "main shocks"), (0, AFTERSHOCK_COLORS, "aftershocks")]:
                 d = per_year[(per_year["country_code"] == c) & (per_year["is_mainshock"] == flag)]
                 if d.empty:
                     continue
-                fig_year.add_bar(x=d["year"].astype(str), y=d["earthquakes"], marker_color=COUNTRY_COLORS[c],
-                                 marker_opacity=alpha, name=f"{COUNTRY_NAMES[c]}, {kind}")
+                fig_year.add_bar(x=d["year"].astype(str), y=d["earthquakes"], marker_color=colors[c],
+                                 name=f"{COUNTRY_NAMES[c]}, {kind}")
         fig_year.update_layout(barmode="stack", template="plotly_white", height=330, legend_font_size=10,
+                               legend={"traceorder": "normal"},
                                margin={"t": 10, "l": 45, "r": 10, "b": 30}, xaxis={"type": "category"},
                                yaxis_title="M4+ earthquakes")
         towns = towns.sort_values("earthquakes")
