@@ -28,6 +28,7 @@ SCHEMA = Path(__file__).with_name("schema.sql")
 STAR_TABLES = {
     "dim_date": ["date_key"], "dim_country": ["country_key"], "dim_place": ["place_key"],
     "dim_magnitude_band": ["magnitude_band_key"], "dim_event_version": ["event_version_key"],
+    "dim_sequence": ["mainshock_id"],
     "fact_earthquake": ["event_id"], "fact_place_exposure": ["event_id", "place_key"],
 }
 COUNTRY_NAMES = {
@@ -45,8 +46,29 @@ def connect(path=None) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
     conn.execute("PRAGMA foreign_keys = ON")
+    migrate(conn)
     conn.executescript(SCHEMA.read_text())
     return conn
+
+
+def migrate(conn: sqlite3.Connection):
+    """Bring a warehouse made by an older version of the code up to date.
+
+    Views are always dropped and re-created from schema.sql, so they follow the code. If the
+    star tables predate a column the code needs, they are dropped: the next load rebuilds them
+    from the raw layer (which keeps every file ever downloaded, so nothing is lost). The
+    operational tables (run_log, quarantine, data_test_results, join_log) are kept."""
+    for (view,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'view'").fetchall():
+        conn.execute(f"DROP VIEW {view}")
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(fact_earthquake)")}
+    if cols and "mainshock_id" not in cols:
+        log.warning("warehouse schema is older than the code: rebuilding the star tables from the raw layer")
+        conn.execute("PRAGMA foreign_keys = OFF")
+        for table in ["fact_place_exposure", "fact_earthquake", "dim_sequence", "dim_event_version", "dim_place",
+                      "dim_magnitude_band", "dim_country", "dim_date"]:
+            conn.execute(f"DROP TABLE IF EXISTS {table}")
+        conn.execute("PRAGMA foreign_keys = ON")
+    conn.commit()
 
 
 # ---------------------------------------------------------------------------
@@ -108,8 +130,12 @@ def build_versions(versions: pd.DataFrame, event_ids, existing: pd.DataFrame) ->
               "valid_from", "valid_to", "is_current"]]
 
 
+def _utc_text(ts: pd.Series) -> pd.Series:
+    return ts.dt.strftime("%Y-%m-%dT%H:%M:%S.%f").str[:-3] + "Z"
+
+
 def build_star(events: pd.DataFrame, pairs: pd.DataFrame, places: pd.DataFrame, versions: pd.DataFrame,
-               conn: sqlite3.Connection) -> dict:
+               seq: pd.DataFrame, conn: sqlite3.Connection) -> dict:
     dim_country = build_dim_country(places["country_code"])
     ckey = dict(zip(dim_country["country_code"], dim_country["country_key"]))
     dim_place = pd.DataFrame({
@@ -143,6 +169,17 @@ def build_star(events: pd.DataFrame, pairs: pd.DataFrame, places: pd.DataFrame, 
         "wiki_deaths": events["wiki_deaths"].astype("Int64"),
         "significance": events["significance"], "felt_reports": events["felt_reports"],
         "tsunami_flag": events["tsunami_flag"]})
+    fact["mainshock_id"] = events["mainshock_id"].astype(str)
+    fact["is_mainshock"] = events["is_mainshock"].astype(int)
+    fact["days_after_mainshock"] = events["days_after_mainshock"]
+    fact["km_from_mainshock"] = events["km_from_mainshock"]
+    dim_sequence = pd.DataFrame({
+        "mainshock_id": seq["mainshock_id"].astype(str), "mainshock_time_utc": _utc_text(seq["event_time_utc"]),
+        "mainshock_magnitude": seq["magnitude"], "nearest_place": seq["nearest_place"],
+        "country_key": seq["country_code"].map(ckey), "events": seq["events"], "aftershocks": seq["aftershocks"],
+        "aftershocks_m5_plus": seq["aftershocks_m5_plus"], "largest_aftershock": seq["largest_aftershock"],
+        "last_event_utc": _utc_text(seq["last_event_utc"]), "duration_days": seq["duration_days"],
+        "window_days": seq["window_days"], "window_km": seq["window_km"]})
     date_of_event = dict(zip(fact["event_id"], fact["date_key"]))
     exposure = pd.DataFrame({
         "event_id": pairs["event_id"].astype(str), "place_key": pairs["place_id"].astype(int),
@@ -150,7 +187,8 @@ def build_star(events: pd.DataFrame, pairs: pd.DataFrame, places: pd.DataFrame, 
         "within_25km": pairs["within_25km"].astype(int)})
     return {"dim_date": build_dim_date(events["event_time_utc"]), "dim_country": dim_country,
             "dim_place": dim_place, "dim_magnitude_band": build_dim_magnitude_band(),
-            "dim_event_version": dim_version, "fact_earthquake": fact, "fact_place_exposure": exposure}
+            "dim_event_version": dim_version, "dim_sequence": dim_sequence, "fact_earthquake": fact,
+            "fact_place_exposure": exposure}
 
 
 # ---------------------------------------------------------------------------
@@ -199,12 +237,13 @@ def load_star(conn: sqlite3.Connection, star: dict):
     deleted = {}
     try:
         conn.execute("BEGIN")
-        for table in ["dim_date", "dim_country", "dim_magnitude_band", "dim_place", "dim_event_version"]:
+        for table in ["dim_date", "dim_country", "dim_magnitude_band", "dim_place", "dim_event_version",
+                      "dim_sequence"]:
             upsert(conn, table, star[table], STAR_TABLES[table])
         upsert(conn, "fact_earthquake", star["fact_earthquake"], STAR_TABLES["fact_earthquake"])
         upsert(conn, "fact_place_exposure", star["fact_place_exposure"], STAR_TABLES["fact_place_exposure"])
         # children before parents, so the foreign keys stay satisfied
-        for table in ["fact_place_exposure", "fact_earthquake", "dim_event_version", "dim_place",
+        for table in ["fact_place_exposure", "fact_earthquake", "dim_sequence", "dim_event_version", "dim_place",
                       "dim_magnitude_band", "dim_country", "dim_date"]:
             deleted[table] = delete_missing(conn, table, star[table], STAR_TABLES[table])
         results = []

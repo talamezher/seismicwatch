@@ -2,7 +2,8 @@
 --   fact_earthquake      grain: one earthquake (one USGS event id, its current version)
 --   fact_place_exposure  grain: one earthquake x one populated place within 50 km
 --   dimensions: dim_date, dim_country, dim_place, dim_magnitude_band,
---               dim_event_version (type 2: every version of an event USGS published)
+--               dim_event_version (type 2: every version of an event USGS published),
+--               dim_sequence (one main shock and its aftershocks, business rule BR-7)
 -- Operational tables: run_log, data_test_results, quarantine, join_log.
 
 PRAGMA foreign_keys = ON;
@@ -66,9 +67,26 @@ CREATE TABLE IF NOT EXISTS dim_event_version (
     UNIQUE (event_id, source_updated_at)
 );
 
+CREATE TABLE IF NOT EXISTS dim_sequence (
+    mainshock_id         TEXT PRIMARY KEY,         -- USGS id of the main shock (BR-7)
+    mainshock_time_utc   TEXT    NOT NULL,
+    mainshock_magnitude  REAL    NOT NULL,
+    nearest_place        TEXT,
+    country_key          INTEGER NOT NULL REFERENCES dim_country (country_key),
+    events               INTEGER NOT NULL,         -- the main shock and its aftershocks
+    aftershocks          INTEGER NOT NULL,
+    aftershocks_m5_plus  INTEGER NOT NULL,
+    largest_aftershock   REAL,
+    last_event_utc       TEXT    NOT NULL,
+    duration_days        REAL    NOT NULL,
+    window_days          REAL    NOT NULL,         -- Gardner-Knopoff time window of the main shock
+    window_km            REAL    NOT NULL          -- Gardner-Knopoff distance window
+);
+
 CREATE TABLE IF NOT EXISTS fact_earthquake (
     event_id                TEXT PRIMARY KEY,     -- USGS event id (natural key of the grain)
     event_version_key       INTEGER NOT NULL REFERENCES dim_event_version (event_version_key),
+    mainshock_id            TEXT    NOT NULL REFERENCES dim_sequence (mainshock_id),
     date_key                INTEGER NOT NULL REFERENCES dim_date (date_key),
     place_key               INTEGER NOT NULL REFERENCES dim_place (place_key),     -- nearest place
     country_key             INTEGER NOT NULL REFERENCES dim_country (country_key),
@@ -89,6 +107,9 @@ CREATE TABLE IF NOT EXISTS fact_earthquake (
     population_within_25km  INTEGER NOT NULL,
     population_within_50km  INTEGER NOT NULL,
     in_study_period         INTEGER NOT NULL,
+    is_mainshock            INTEGER NOT NULL,     -- BR-7
+    days_after_mainshock    REAL    NOT NULL,
+    km_from_mainshock       REAL    NOT NULL,
     is_documented           INTEGER NOT NULL,     -- matched to the Wikipedia list (BR-4)
     wiki_place              TEXT,
     wiki_deaths             INTEGER,
@@ -109,6 +130,7 @@ CREATE TABLE IF NOT EXISTS fact_place_exposure (
 CREATE INDEX IF NOT EXISTS ix_fact_date    ON fact_earthquake (date_key);
 CREATE INDEX IF NOT EXISTS ix_fact_country ON fact_earthquake (country_key);
 CREATE INDEX IF NOT EXISTS ix_exp_place    ON fact_place_exposure (place_key);
+CREATE INDEX IF NOT EXISTS ix_fact_seq     ON fact_earthquake (mainshock_id);
 
 -- ---- operational tables (they keep history; they are not part of the star) ----
 CREATE TABLE IF NOT EXISTS run_log (
@@ -166,7 +188,8 @@ SELECT f.event_id, f.event_time_utc, d.full_date, d.year, d.month, f.magnitude, 
        c.is_study_country, p.place_name AS nearest_place, p.population AS nearest_population,
        f.distance_to_place_km, f.places_within_25km, f.places_within_50km,
        f.population_within_25km, f.population_within_50km, f.in_study_period,
-       f.is_documented, f.wiki_place, f.wiki_deaths, f.usgs_place_text, f.review_status
+       f.is_documented, f.wiki_place, f.wiki_deaths, f.usgs_place_text, f.review_status,
+       f.is_mainshock, f.mainshock_id, f.days_after_mainshock, f.km_from_mainshock
 FROM fact_earthquake f
 JOIN dim_date d USING (date_key)
 JOIN dim_country c USING (country_key)
@@ -176,10 +199,26 @@ JOIN dim_magnitude_band b USING (magnitude_band_key);
 CREATE VIEW IF NOT EXISTS v_place_exposure AS
 SELECT x.place_key, p.place_name, pc.country_code AS place_country, p.population, p.latitude AS place_lat,
        p.longitude AS place_lon, x.event_id, x.distance_km, x.within_25km, f.magnitude, f.event_time_utc,
-       d.year, ec.country_code AS event_country, f.in_study_period
+       d.year, ec.country_code AS event_country, f.in_study_period, f.is_mainshock
 FROM fact_place_exposure x
 JOIN dim_place p ON p.place_key = x.place_key
 JOIN dim_country pc ON pc.country_key = p.country_key
 JOIN fact_earthquake f ON f.event_id = x.event_id
 JOIN dim_country ec ON ec.country_key = f.country_key
 JOIN dim_date d ON d.date_key = f.date_key;
+
+-- BR-8: an earthquake "reaches" a country when one of the country's settlements is within 50 km,
+-- wherever its epicentre is (the 2020 Samos earthquake reaches Turkey although BR-1 gives it to Greece).
+CREATE VIEW IF NOT EXISTS v_country_reach AS
+SELECT DISTINCT x.event_id, pc.country_code AS reached_country, f.magnitude, f.is_mainshock, f.in_study_period,
+       d.year, ec.country_code AS epicentre_country
+FROM fact_place_exposure x
+JOIN dim_place p ON p.place_key = x.place_key
+JOIN dim_country pc ON pc.country_key = p.country_key
+JOIN fact_earthquake f ON f.event_id = x.event_id
+JOIN dim_country ec ON ec.country_key = f.country_key
+JOIN dim_date d ON d.date_key = f.date_key;
+
+CREATE VIEW IF NOT EXISTS v_sequences AS
+SELECT s.*, c.country_code, c.country_name, c.is_study_country
+FROM dim_sequence s JOIN dim_country c USING (country_key);

@@ -3,6 +3,7 @@
 Join 1  earthquake -> nearest populated place (GeoNames), then -> that place's row
 Join 2  earthquake -> Wikipedia historical list (documented major earthquakes)
 Join 3  earthquake x places within 50 km -> place rows (the exposure table)
+BR-7    earthquake -> its sequence (main shock or aftershock, src/transform/sequences.py)
 
 Every join is a left join from the table whose rows must all be kept, with
 validate= and a row count before and after (Week 6: the duplicate trap).
@@ -14,6 +15,7 @@ import pandas as pd
 from src import config
 from src.transform import rules
 from src.transform.geo import nearest_and_within
+from src.transform.sequences import decluster, sequences
 
 log = logging.getLogger(__name__)
 
@@ -75,10 +77,18 @@ def build(events: pd.DataFrame, places: pd.DataFrame, wiki: pd.DataFrame, run_da
     ev["is_documented"] = ev["_merge"].eq("both")
     ev = ev.drop(columns="_merge")
 
+    # ---- BR-7: main shocks and aftershocks (declustering) -------------------------------------
+    flags = decluster(ev)
+    ev = jc.merge("events -> sequence (BR-7)", ev, flags, on="event_id", how="left", validate="one_to_one")
+    seq = sequences(ev[["event_id", "event_time_utc", "magnitude", "nearest_place", "country_code"]], flags)
+    log.info("BR-7: %s earthquakes = %s main shocks + %s aftershocks; largest sequence %s events (%s)",
+             f"{len(ev):,}", f"{int(ev['is_mainshock'].sum()):,}", f"{int((~ev['is_mainshock']).sum()):,}",
+             f"{int(seq['events'].max()):,}", seq.loc[seq["events"].idxmax(), "mainshock_id"])
+
     # ---- Join 3: exposure pairs -> place attributes ---------------------------------------
     pairs = jc.merge("exposure pairs -> places", pairs,
                      places[["place_id", "country_code"]].rename(columns={"country_code": "place_country"}),
                      on="place_id", how="left", validate="many_to_one")
     pairs["within_25km"] = pairs["distance_km"] <= min(config.EXPOSURE_RADII_KM)
     log.info("exposure: %s earthquake-place pairs within %d km", f"{len(pairs):,}", radius)
-    return ev, pairs, jc.rows
+    return ev, pairs, seq, jc.rows

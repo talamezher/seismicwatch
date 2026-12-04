@@ -103,7 +103,7 @@ def transform_and_test(run_id, run_date, conn):
     good_wiki = wiki[wiki["is_valid"]] if len(wiki) else wiki
 
     # ---- joins and business rules -------------------------------------------------------
-    enriched, pairs, joins = enrich.build(good_events, good_places, good_wiki, run_date)
+    enriched, pairs, seq, joins = enrich.build(good_events, good_places, good_wiki, run_date)
 
     # ---- table-level tests ------------------------------------------------------------------
     results += checks.table_tests(good_events, places, wiki, wh.fact_count(conn), enriched["distance_km"])
@@ -116,7 +116,7 @@ def transform_and_test(run_id, run_date, conn):
     counts = {"raw_records": acc_e["raw_records"], "older_versions": acc_e["older_versions_removed"],
               "staged": acc_e["staged_events"], "quarantined": len(bad_events), "loaded": loaded,
               "watermark": raw_current_max_updated(raw_current)}
-    return enriched, pairs, good_places, versions, quarantine, results, joins, counts
+    return enriched, pairs, seq, good_places, versions, quarantine, results, joins, counts
 
 
 def raw_current_max_updated(raw):
@@ -146,7 +146,7 @@ def main(argv=None):
         if not args.skip_extract:
             res_usgs, _, _ = extract(run_id, run_date, args.full)
             extracted = res_usgs["records"]
-        (enriched, pairs, places, versions, quarantine, results, joins,
+        (enriched, pairs, seq, places, versions, quarantine, results, joins,
          counts) = transform_and_test(run_id, pd.Timestamp(run_date), conn)
         wh.write_join_log(conn, run_id, joins)
         wh.write_quarantine(conn, run_id, started.isoformat(timespec="seconds"), quarantine)
@@ -154,7 +154,7 @@ def main(argv=None):
         if stops:
             raise PipelineStop("; ".join(f"{t.test_id} {t.name}" for t in stops))
 
-        star = wh.build_star(enriched, pairs, places, versions, conn)
+        star = wh.build_star(enriched, pairs, places, versions, seq, conn)
         rel, deleted = wh.load_star(conn, star)
         checks.summarize(rel)
         results += rel
