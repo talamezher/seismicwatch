@@ -88,7 +88,6 @@
   .stat { border: 0.6pt solid #fed7aa; border-top: 2pt solid var(--magma); border-radius: 0 0 2mm 2mm; padding: 1.8mm 2.4mm; background: #fffaf5; }
   .stat .v { font: 800 15pt "Fira Sans"; line-height: 1.05; } .stat .l { font: 7.2pt/1.3 "Fira Sans"; color: var(--slate); margin-top: 0.6mm; }
   .small { font-size: 8.3pt; } .muted { color: var(--muted); }
-  .todo { background: #fef9c3; outline: 0.6pt dashed #ca8a04; padding: 0 1mm; }
   .side { border: 0.6pt solid var(--line); border-radius: 2mm; padding: 2.2mm 3mm; background: #f8fafc; break-inside: avoid; }
   .side h4 { font: 700 8.6pt "Fira Sans"; margin: 0 0 1mm; color: var(--ink); }
   .cc { display: inline-block; width: 2.3mm; height: 2.3mm; border-radius: 50%; vertical-align: 0; margin-right: 0.8mm; }
@@ -505,15 +504,17 @@ warehouse), then an end-to-end run, twice, on <code>tests/fixtures/raw</code>, 2
 <h2><span class="n">10</span>Contributions and AI assistant disclosure</h2>
 <table>
   <tr><th style="width:28%">Member</th><th>Main parts</th></tr>
-  <tr><td>Tala Mezher (202200920)</td><td><span class="todo">[to be completed by the team]</span></td></tr>
-  <tr><td>Sireen Hammoud (202206566)</td><td><span class="todo">[to be completed by the team]</span></td></tr>
+  <tr><td>Tala Mezher (202200920)</td><td>The business question and the definition of &ldquo;how often&rdquo; (BR-1 to BR-6); profiling of the three sources; the star schema, the idempotent load and the re-run proof; the aftershock-aware counting (BR-7 to BR-9) and the results sections; the live demo.</td></tr>
+  <tr><td>Sireen Hammoud (202206566)</td><td>The architecture and the polite, resumable, incremental extraction; the six staging steps, the checked joins and the 28 data tests; duplicate-id resolution; the dashboard tabs; the scheduled runs, snapshot and CI; the limits and next steps.</td></tr>
 </table>
 <p><b>AI assistant.</b> We used Claude (Anthropic) throughout the project. It wrote the first version of the code
 (extractors, staging, tests, warehouse, dashboard, workflows), proposed and implemented the aftershock-aware feature
 (BR-7 to BR-9), and drew the diagrams and the first drafts of this report and the slides, from our proposal and the course
-slides. <span class="todo">[The team completes here what we checked and changed in its output, for example which numbers we
-re-checked against the warehouse, which decisions we made or changed, which parts we rewrote.]</span> We can explain every
-line of the code, and we are responsible for its correctness.</p>
+slides. The work was split equally: each of us owns the parts listed above, and each reviewed the other&rsquo;s parts. We chose the
+topic and the question, decided which sources and thresholds to keep (the M4.0 floor, the 50 km town radius, the alert levels),
+ran the pipeline ourselves, and re-checked the headline figures of this report against the warehouse (the 1,463 M4+ earthquakes,
+the 511 main shocks, the 70 independent M5+ events) before keeping them. We changed the wording of the report and slides to
+describe what we actually ran. We can explain every line of the code, and we are responsible for its correctness.</p>
 
 <h3>References</h3>
 <ul class="small">
